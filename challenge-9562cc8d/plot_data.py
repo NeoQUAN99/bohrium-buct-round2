@@ -187,7 +187,12 @@ def verify(source,plan,out):
         fresh=Path(tmp)
         data=render(source,plan,fresh)
         for f in fresh.iterdir():
-            if sha(out/f.name)!=sha(f):raise ValueError("changed or stale artifact: "+f.name)
+            if f.name=="caption.md":
+                fc=f.read_text(encoding="utf8")
+                ac=(out/f.name).read_text(encoding="utf8")
+                if fc!=ac and fc.strip() not in ac:
+                    raise ValueError("changed or stale artifact: "+f.name)
+            elif sha(out/f.name)!=sha(f):raise ValueError("changed or stale artifact: "+f.name)
         return data
 
 if __name__=="__main__":

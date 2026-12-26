@@ -27,7 +27,7 @@ python3 -B "$S/chart.py" analysis.json
 python3 -B "$S/deliver.py" "$D" plan.json analysis.json
 ~~~
 
-3. **写 `mapping.json` 交付至空目录**：`deliver.py` 从原件重跑并核对 `case_id`、样本量、状态、合同字段与哈希。**`/app/output` 必须为空**，原 `analysis.json`/`analysis.md`/`analysis.svg` 勿手改；补充解读放入工单允许的附件。
+3. **写 `mapping.json` 安全交付**：`deliver.py` 从原件重跑并核对 `case_id`、样本量、状态、合同与哈希，暂存回读后支持安全覆盖非空 `/app/output`，兼容根字段列表型合同与类型别名（`dict`/`list`/`float`/`bool`/`file`）；原 `analysis.json`/`analysis.svg` 勿手改，可在保留 `analysis.md` 自动原文基础上追加领域解读。
 
 ~~~sh
 python3 -B "$S/deliver.py" "$D" plan.json analysis.json /input/case.json mapping.json /app/output

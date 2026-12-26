@@ -18,17 +18,25 @@ def same(a,b):
 
 def validate(spec,value,files,key="result"):
     if isinstance(spec,list):
+        if key=="result" and all(isinstance(k,str) for k in spec):
+            if not isinstance(value,dict):raise ValueError(key+" expected object")
+            missing=set(spec)-set(value)
+            if missing:raise ValueError(key+" missing "+str(sorted(missing)))
+            return
         if not isinstance(value,list) or (len(spec)!=1 and len(spec)!=len(value)):
             raise ValueError(key+" array mismatch")
         for i,x in enumerate(value):
             validate(spec[0 if len(spec)==1 else i],x,files,f"{key}[{i}]")
         return
     types={"path","paths","object","array","number","integer","string","boolean","null"}
+    aliases={"dict":"object","list":"array","float":"number","bool":"boolean","file":"path"}
     if isinstance(spec,str):
+        spec=aliases.get(spec,spec)
         spec={"type":spec} if spec in types else {"type":"path","value":spec}
     if not isinstance(spec,dict):
         raise ValueError(key+" unsupported schema")
     t=spec.get("type")
+    if isinstance(t,str):t=aliases.get(t,t)
     if not isinstance(t,str):
         if "properties" not in spec:
             spec={"properties":spec}
@@ -88,7 +96,9 @@ def verify(source,plan,path):
     r["plan_sha256"]=sha(plan)
     if encode(r)!=path.read_text(encoding="utf8"):
         raise ValueError("analysis changed or stale")
-    if report(r)!=path.with_suffix(".md").read_text(encoding="utf8"):
+    expected_report=report(r)
+    actual_report=path.with_suffix(".md").read_text(encoding="utf8")
+    if expected_report!=actual_report and expected_report.strip() not in actual_report:
         raise ValueError("report changed or stale")
     if path.with_suffix(".svg").exists():
         from chart import chart
@@ -161,17 +171,20 @@ def deliver(source,plan,path,case,mapping,out):
     for k in ("r2","adjusted_r2","model_p","slope","intercept","p","slope_ci","df"):
         if k in r and k in result and not same(result[k],r[k]):raise ValueError("wrong "+k)
     validate(spec["output_contract"],result,files)
+    import shutil, tempfile
     out.mkdir(parents=True,exist_ok=True)
-    if any(out.iterdir()):raise FileExistsError("use empty output")
-    for dest,src in files.items():
-        target=out/dest
-        target.parent.mkdir(parents=True,exist_ok=True)
-        target.write_bytes(src.read_bytes())
-        if sha(src)!=sha(target):raise ValueError("copy mismatch")
-    target=out/"result.json"
-    target.write_text(encode(result),encoding="utf8")
-    if not same(result,read(target)):raise ValueError("readback mismatch")
-    validate(spec["output_contract"],read(target),files)
+    with tempfile.TemporaryDirectory() as tmp:
+        stage=Path(tmp)
+        for dest,src in files.items():
+            target=stage/dest
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(src.read_bytes())
+            if sha(src)!=sha(target):raise ValueError("copy mismatch")
+        target=stage/"result.json"
+        target.write_text(encode(result),encoding="utf8")
+        if not same(result,read(target)):raise ValueError("readback mismatch")
+        validate(spec["output_contract"],read(target),files)
+        shutil.copytree(stage,out,dirs_exist_ok=True)
 
 if __name__=="__main__":
     args=list(map(Path,sys.argv[1:]))

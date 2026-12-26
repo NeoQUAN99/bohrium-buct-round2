@@ -24,7 +24,7 @@ python3 "$S/plot_data.py" "$SRC" plan.json run1
 python3 "$S/deliver.py" "$SRC" plan.json run1
 ~~~
 
-3. **写 `map.json` 交付至空目录**：**`/app/output` 必须为空**，三处 `case_id` 一致；补充报告等自制附件须在 `map.json` 的 `sha256` 中给目标名与真实摘要。
+3. **写 `map.json` 安全交付**：三处 `case_id` 一致，`deliver.py` 暂存回读后支持安全覆盖非空 `/app/output`，兼容根字段列表型合同与类型别名（`dict`/`list`/`float`/`bool`/`file`）；补充报告等自制附件须在 `map.json` 的 `sha256` 中给目标名与真实摘要；可在保留 `caption.md` 初稿原文的基础上追加中文/观察数值图注。
 
 ~~~sh
 python3 "$S/deliver.py" "$SRC" plan.json run1 /input/case.json map.json /app/output

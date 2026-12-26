@@ -1,0 +1,1 @@
+{"case_id":"example","method":"welch","value":"value","group":"group","id_columns":["id"],"pairs":[["A","B"]],"units":{"value":"mg/L"},"missing":{"value":["NA"]},"basis":"自制独立样本，比较 A 减 B。","confidence":0.95}

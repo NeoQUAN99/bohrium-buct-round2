@@ -1,0 +1,15 @@
+{
+  "case_id": "demo",
+  "id_columns": ["id"],
+  "group": "arm",
+  "group_label": "Condition",
+  "group_order": ["Control", "Treated"],
+  "units": {"time":"s","length":"mm"},
+  "labels": {"time":"Time","length":"Length"},
+  "missing": {"length":[-999]},
+  "y": "length",
+  "panels": [
+    {"kind":"scatter","x":"time","title":"Individual observations"},
+    {"kind":"mean","error":"sd","title":"Mean and sample SD"}
+  ]
+}

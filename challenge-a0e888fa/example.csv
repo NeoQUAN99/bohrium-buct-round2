@@ -1,0 +1,8 @@
+sample,batch,metric,value,unit
+ A ,01,C,1.20,mg/L
+a,01,C,1.2,μg/mL
+a,02,C,0,mg/L
+b,01,C,-999,mg/L
+c,01,C, ,mg/L
+d,01,C,ND,mg/L
+e,01,C,<0.05,mg/L

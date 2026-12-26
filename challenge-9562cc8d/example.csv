@@ -1,0 +1,8 @@
+id,arm,time,length
+1,Control,1,5
+1,Control,1,5
+2,Control,2,0
+3,Control,3,-999.0
+4,Treated,1,8
+5,Treated,2,7
+6,Treated,3,9

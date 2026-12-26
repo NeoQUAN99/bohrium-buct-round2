@@ -1,0 +1,6 @@
+{
+  "keys":["sample","batch"], "casefold":["sample"],
+  "metric":"metric", "unit":"unit", "value":"value",
+  "metrics":{"C":{"target":"mg/L","units":{"mg/L":["1","0"],"μg/mL":["1","0"],"μg/L":["0.001","0"]},
+    "min":"0","max":"10","missing":{"-999":"sentinel","ND":"not_detected"}}}
+}
